@@ -977,7 +977,7 @@ export function ExportDialog(): React.JSX.Element {
                   },
                   {
                     value: 'gainmap',
-                    label: t('SDR + gain map (HDR sources)'),
+                    label: t('SDR + gain map (HDR and RAW)'),
                     disabled: !supportsGainMap(s.format)
                   }
                 ]}
@@ -986,7 +986,7 @@ export function ExportDialog(): React.JSX.Element {
             {s.hdr.mode === 'gainmap' && (
               <p className="muted small">
                 {t(
-                  'An HDR photo is written as its SDR picture with a gain map (UltraHDR in a JPEG): an HDR display lifts it back, any other shows the SDR picture. SDR photos are written as plain SDR.'
+                  'An HDR photo or a RAW is written as its SDR picture with a gain map (UltraHDR in a JPEG): an HDR display lifts it back, any other shows the SDR picture. Other SDR photos are written as plain SDR.'
                 )}
               </p>
             )}

@@ -366,18 +366,15 @@ once; `POST /mock/revoke` ends every session.
 
 ## The beta gate
 
-A beta build (a version with `-beta`) opens only for an account with beta access
-(`src/shared/gate.ts`, `src/main/gate.ts`). Until then the window shows one of these: sign
-in, join the beta (it opens playroom.pixlfoundation.com/beta/, and coming back to the
-window checks again), checking or offline, free a device, or the beta has ended. The main
-process refuses everything but signing in, access, updates and settings meanwhile. The
-renderer's launch waits for the gate to open.
+A beta build (a version with `-beta`) opens for everyone, with no account
+(`src/shared/gate.ts`, `src/main/gate.ts`). Signing in is optional, in Settings.
 
-The beta ends for every beta build when `node scripts/policy.mjs set --beta-open false` runs,
-or when the Worker answers `beta_ended`. Those builds then show the update to the release:
-a stable release writes the beta feeds too, so it's offered. A development build skips the
-gate when it runs unpacked or hidden (automation), and `PLAYROOM_BETA_GATE=1` brings it back
-to try it out; a release build never skips it.
+The beta ends for every beta build when `node scripts/policy.mjs set --beta-open false` runs.
+Those builds then show "The beta has ended" and the update to the release (a stable release
+writes the beta feeds too, so it's offered); the main process refuses everything but
+updates, settings and the account meanwhile. A development build skips the gate when it
+runs unpacked or hidden (automation), and `PLAYROOM_BETA_GATE=1` brings it back to try it
+out; a release build never skips it.
 
 From 1.0.0 (a version with no prerelease), licences are enforced (`licenceEnforced`) and the
 beta gate is off.

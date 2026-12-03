@@ -467,6 +467,7 @@ function nativeOptions(native: NativeRefs | undefined): Record<string, unknown> 
     if (!held || held.closed) throw stale(`held measurements ${native.held}`)
     out['held'] = held
   }
+  if (native.sessions?.length) out['sessions'] = native.sessions.map(session)
   if (native.planes?.length) {
     out['maskPlanes'] = native.planes.map((id) => {
       const p = planes.get(id)

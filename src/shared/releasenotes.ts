@@ -18,6 +18,45 @@ export interface ReleaseNotes {
 }
 
 export const RELEASE_NOTES: ReleaseNotes[] = [
+  // RAW HDR exports through the engine's master, the beta without sign-in,
+  // and the first engine-use fixes (PR #54).
+  {
+    version: '0.6.2-beta',
+    headline: tk('HDR that survives the export, and a front door with no lock on it.'),
+    sections: [
+      {
+        title: tk('Exports'),
+        items: [
+          tk(
+            'A RAW keeps its light above white on the way out. Choose SDR + gain map (JPEG or AVIF) or Keep HDR (JPEG XL, PNG or AVIF) and the file holds what Full HDR showed you, instead of quietly flattening it.'
+          ),
+          tk(
+            'The HDR preset works on RAWs now. It used to hand back a plain SDR AVIF and say nothing.'
+          ),
+          tk('SDR exports are unchanged: pick an HDR setting when you want the highlights kept.')
+        ]
+      },
+      {
+        title: tk('Getting in'),
+        items: [
+          tk(
+            'Playroom opens without signing in. The account is still in Settings for anyone who wants it.'
+          )
+        ]
+      },
+      {
+        title: tk('Under the hood'),
+        items: [
+          tk(
+            'Suggested rejects measure a batch a little faster: the models load once, not once a photo.'
+          ),
+          tk(
+            'Zoomed to 1:1, a tile can no longer disagree with its neighbour at the edge after the engine restarts.'
+          )
+        ]
+      }
+    ]
+  },
   // Engine 0.21.0 (TODO.md Phase P): one set of colour tools on the engine's
   // exact ops, film effects, cancellable RAW develops, the engine's scopes,
   // masks that follow geometry, the security audit (branch feat/engine-0.21).
