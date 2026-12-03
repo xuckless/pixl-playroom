@@ -3,7 +3,7 @@
  * HDR, offline or not read yet, and about how large the files will be. Pure:
  * from the library's items and the sample main probed (`ExportFacts`).
  */
-import { estimateBytes, type ExportSettings } from './export'
+import { estimateBytes, writesHdr, type ExportSettings } from './export'
 import { exportGuards, type ExportSource, type Guard } from './exportGuards'
 import type { ExportFacts, HdrKind } from './ipc'
 
@@ -95,18 +95,6 @@ export function estimateExport(
   if (sample.length === 0 || written === 0) return null
   const each = estimateEach(s, sample)
   return { each: Math.round(each), all: Math.round(each * written), sampled: sample.length }
-}
-
-/** Whether a photo's file holds HDR (or a gain map) under these settings. */
-export function writesHdr(
-  s: ExportSettings,
-  p: Pick<ExportFacts['sample'][number], 'isHdr' | 'hasGainMap'>
-): boolean {
-  return (
-    (p.isHdr && (s.hdr.mode === 'keep' || s.hdr.mode === 'gainmap')) ||
-    (p.hasGainMap && s.hdr.mode === 'gainmap') ||
-    (!p.isHdr && !p.hasGainMap && s.hdr.mode === 'expand')
-  )
 }
 
 /** The sample's mean estimate of one file (`estimateBytes`); 0 with nothing sampled. */

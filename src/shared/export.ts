@@ -280,6 +280,8 @@ export interface MasterSource {
   hasGainMap: boolean
   /** A gain-map photo edited on its SDR base (`recipe.gainMap === 'base'`): the engine would read the map. */
   editsBase: boolean
+  /** A RAW developed in Scene (not a linear DNG): its master holds light above white, as Full HDR shows. */
+  isRaw: boolean
 }
 
 /** The ceiling's bounds the engine accepts, in cd/m². */
@@ -295,15 +297,22 @@ export const CEILING_MAX = 10000
  * refuses `hdr`, `sdr` and `gain_map`, reads a gain map itself, and has no
  * way to expand or to name a space. A gain-map photo edited on its SDR base
  * stays classic too, because the engine would apply the map under the edit.
+ *
+ * A RAW's HDR deliveries are the master's too: the light above white Full
+ * HDR shows is written, not rolled onto white. A RAW has no PQ signal to
+ * keep, so HDR kept in an AVIF is the master's gain map; its SDR file stays
+ * classic, as the SDR window shows it.
  */
 export function masterPolicy(s: ExportSettings, src: MasterSource): MasterPolicy | null {
   if (!s.hdr.pixl) return null
-  if (!src.isHdr && !src.hasGainMap) return null
+  const hdrSource = src.isHdr || src.hasGainMap
+  if (!hdrSource && !src.isRaw) return null
   if (src.hasGainMap && src.editsBase) return null
   let headroom: boolean
   if (s.hdr.mode === 'gainmap' && supportsGainMap(s.format)) headroom = true
   else if (s.hdr.mode === 'keep' && (s.format === 'jxl' || s.format === 'png')) headroom = true
-  else if (s.hdr.mode === 'sdr' && s.colorSpace === 'DisplayP3') headroom = false
+  else if (s.hdr.mode === 'keep' && s.format === 'avif' && !hdrSource) headroom = true
+  else if (s.hdr.mode === 'sdr' && s.colorSpace === 'DisplayP3' && hdrSource) headroom = false
   else return null
   const ceiling =
     s.hdr.ceiling === null
@@ -315,12 +324,22 @@ export function masterPolicy(s: ExportSettings, src: MasterSource): MasterPolicy
     peak: 'Measured',
     ceiling: headroom ? ceiling : null,
     reach: 'Measured',
-    // PIXL's look acts on a RAW developed in Scene; an HDR source here is never one.
+    // As the window's master (render.ts `masterFor`): the look is the grade's, RAW or not.
     look: 'Colorimetric',
     // 0.17's bytes: a float sink gets linear PixlRGB, and no SDR companion.
     float: 'LinearPixlRgb',
     companion: null
   }
+}
+
+/** Whether a photo's file holds HDR (or a gain map) under these settings. */
+export function writesHdr(s: ExportSettings, p: Omit<MasterSource, 'editsBase'>): boolean {
+  return (
+    masterPolicy(s, { ...p, editsBase: false })?.headroom === true ||
+    (p.isHdr && (s.hdr.mode === 'keep' || s.hdr.mode === 'gainmap')) ||
+    (p.hasGainMap && s.hdr.mode === 'gainmap') ||
+    (!p.isHdr && !p.hasGainMap && s.hdr.mode === 'expand')
+  )
 }
 
 /** The SDR picture a gain-map export writes: the HDR master tone mapped as an SDR export would be. */

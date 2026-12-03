@@ -1232,7 +1232,15 @@ export interface ExportFacts {
   photos: number
   offline: number
   /** The first photos (up to a hundred), as probed: their size upright, before any crop. */
-  sample: { key: string; width: number; height: number; isHdr: boolean; hasGainMap: boolean }[]
+  sample: {
+    key: string
+    width: number
+    height: number
+    isHdr: boolean
+    hasGainMap: boolean
+    /** A RAW developed in Scene (not a linear DNG). */
+    isRaw: boolean
+  }[]
 }
 
 /**
