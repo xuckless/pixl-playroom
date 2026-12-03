@@ -4021,5 +4021,14 @@
   "Zoomed to 100%, the sharp view keeps up while you drag, so you can watch sharpening and noise reduction happen.": "Khi phóng 100%, khung nhìn sắc nét theo kịp lúc bạn kéo, để bạn xem làm nét và giảm nhiễu diễn ra ngay.",
   "Zooms to 100%, one photo pixel per screen pixel, to check focus and noise. Pinch or scroll to zoom; hold {{key}} and drag to pan.": "Phóng to 100%, mỗi điểm ảnh của ảnh ứng với một điểm ảnh màn hình, để kiểm tra độ nét và nhiễu. Chụm hoặc cuộn để thu phóng; giữ {{key}} và kéo để di chuyển khung nhìn.",
   "σ̂ luma {{luma}} · chroma {{chroma}}": "σ̂ luma {{luma}} · chroma {{chroma}}",
-  "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "σ̂ của nhiễu trắng trên từng mặt phẳng, theo bộ ước lượng riêng của bộ khử nhiễu, tính bằng giá trị mã 8 bit"
+  "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "σ̂ của nhiễu trắng trên từng mặt phẳng, theo bộ ước lượng riêng của bộ khử nhiễu, tính bằng giá trị mã 8 bit",
+  "HDR that survives the export, and a front door with no lock on it.": "HDR còn nguyên sau khi xuất, và một cửa trước không khóa.",
+  "Getting in": "Vào ứng dụng",
+  "Under the hood": "Bên trong",
+  "A RAW keeps its light above white on the way out. Choose SDR + gain map (JPEG or AVIF) or Keep HDR (JPEG XL, PNG or AVIF) and the file holds what Full HDR showed you, instead of quietly flattening it.": "Ảnh RAW giữ được ánh sáng trên mức trắng khi xuất. Chọn SDR + bản đồ khuếch đại (JPEG hoặc AVIF) hoặc Giữ HDR (JPEG XL, PNG hoặc AVIF) và tệp sẽ chứa những gì HDR đầy đủ đã hiển thị, thay vì lặng lẽ làm phẳng nó.",
+  "The HDR preset works on RAWs now. It used to hand back a plain SDR AVIF and say nothing.": "Thiết lập sẵn HDR giờ hoạt động với RAW. Trước đây nó trả về một tệp AVIF SDR thường mà không nói gì.",
+  "SDR exports are unchanged: pick an HDR setting when you want the highlights kept.": "Xuất SDR không thay đổi: hãy chọn thiết lập HDR khi bạn muốn giữ vùng sáng.",
+  "Playroom opens without signing in. The account is still in Settings for anyone who wants it.": "Playroom mở mà không cần đăng nhập. Tài khoản vẫn nằm trong Cài đặt cho ai muốn dùng.",
+  "Suggested rejects measure a batch a little faster: the models load once, not once a photo.": "Gợi ý loại bỏ đo một loạt ảnh nhanh hơn một chút: mô hình chỉ tải một lần, không phải mỗi ảnh một lần.",
+  "Zoomed to 1:1, a tile can no longer disagree with its neighbour at the edge after the engine restarts.": "Khi phóng 1:1, một ô không còn lệch với ô bên cạnh ở mép sau khi engine khởi động lại."
 }

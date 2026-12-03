@@ -4111,5 +4111,14 @@
   "Zoomed to 100%, the sharp view keeps up while you drag, so you can watch sharpening and noise reduction happen.": "Bei 100 % hält die scharfe Ansicht beim Ziehen mit, sodass Sie Schärfen und Rauschreduzierung live sehen.",
   "Zooms to 100%, one photo pixel per screen pixel, to check focus and noise. Pinch or scroll to zoom; hold {{key}} and drag to pan.": "Zoomt auf 100 %, ein Fotopixel pro Bildschirmpixel, um Schärfe und Rauschen zu prüfen. Zum Zoomen zusammenziehen oder scrollen; {{key}} halten und ziehen zum Verschieben.",
   "σ̂ luma {{luma}} · chroma {{chroma}}": "σ̂ Luma {{luma}} · Chroma {{chroma}}",
-  "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "σ̂ des weißen Rauschens je Ebene, der eigene Schätzer des Entrauschers, in 8-Bit-Codewerten"
+  "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "σ̂ des weißen Rauschens je Ebene, der eigene Schätzer des Entrauschers, in 8-Bit-Codewerten",
+  "HDR that survives the export, and a front door with no lock on it.": "HDR, das den Export übersteht, und eine Haustür ohne Schloss.",
+  "Getting in": "Hereinkommen",
+  "Under the hood": "Unter der Haube",
+  "A RAW keeps its light above white on the way out. Choose SDR + gain map (JPEG or AVIF) or Keep HDR (JPEG XL, PNG or AVIF) and the file holds what Full HDR showed you, instead of quietly flattening it.": "Ein RAW behält beim Export sein Licht oberhalb von Weiß. Wählen Sie SDR + Gain Map (JPEG oder AVIF) oder HDR beibehalten (JPEG XL, PNG oder AVIF), und die Datei enthält, was Volles HDR Ihnen gezeigt hat, statt es stillschweigend zu glätten.",
+  "The HDR preset works on RAWs now. It used to hand back a plain SDR AVIF and say nothing.": "Die HDR-Vorgabe funktioniert jetzt mit RAWs. Bisher lieferte sie kommentarlos ein gewöhnliches SDR-AVIF.",
+  "SDR exports are unchanged: pick an HDR setting when you want the highlights kept.": "SDR-Exporte bleiben unverändert: Wählen Sie eine HDR-Einstellung, wenn die Lichter erhalten bleiben sollen.",
+  "Playroom opens without signing in. The account is still in Settings for anyone who wants it.": "Playroom öffnet sich ohne Anmeldung. Das Konto bleibt in den Einstellungen für alle, die es möchten.",
+  "Suggested rejects measure a batch a little faster: the models load once, not once a photo.": "Vorgeschlagene Ablehnungen messen einen Stapel etwas schneller: Die Modelle werden einmal geladen, nicht einmal pro Foto.",
+  "Zoomed to 1:1, a tile can no longer disagree with its neighbour at the edge after the engine restarts.": "Bei 1:1 kann eine Kachel nach einem Neustart der Engine an der Kante nicht mehr von ihrer Nachbarin abweichen."
 }
