@@ -4201,5 +4201,14 @@
   "Zooms to 100%, one photo pixel per screen pixel, to check focus and noise. Pinch or scroll to zoom; hold {{key}} and drag to pan.": "Zoome à 100 %, un pixel de la photo par pixel de l’écran, pour vérifier la netteté et le bruit. Pincez ou faites défiler pour zoomer ; maintenez {{key}} et faites glisser pour déplacer la vue.",
   "σ̂ luma {{luma}} · chroma {{chroma}}": "σ̂ luma {{luma}} · chroma {{chroma}}",
   "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "σ̂ du bruit blanc sur chaque plan, selon l’estimateur du débruiteur, en valeurs de code 8 bits",
-  "The beta has ended: update Pixl Playroom to keep going.": "La bêta est terminée : mettez à jour Pixl Playroom pour continuer."
+  "The beta has ended: update Pixl Playroom to keep going.": "La bêta est terminée : mettez à jour Pixl Playroom pour continuer.",
+  "HDR that survives the export, and a front door with no lock on it.": "Un HDR qui survit à l’exportation, et une porte d’entrée sans serrure.",
+  "Getting in": "Entrer",
+  "Under the hood": "Sous le capot",
+  "A RAW keeps its light above white on the way out. Choose SDR + gain map (JPEG or AVIF) or Keep HDR (JPEG XL, PNG or AVIF) and the file holds what Full HDR showed you, instead of quietly flattening it.": "Un RAW garde sa lumière au-dessus du blanc à la sortie. Choisissez SDR + carte de gain (JPEG ou AVIF) ou Conserver le HDR (JPEG XL, PNG ou AVIF) et le fichier contient ce que le HDR complet vous montrait, au lieu de l’aplatir en silence.",
+  "The HDR preset works on RAWs now. It used to hand back a plain SDR AVIF and say nothing.": "Le préréglage HDR fonctionne désormais sur les RAW. Il rendait un simple AVIF SDR sans rien dire.",
+  "SDR exports are unchanged: pick an HDR setting when you want the highlights kept.": "Les exportations SDR ne changent pas : choisissez un réglage HDR quand vous voulez garder les hautes lumières.",
+  "Playroom opens without signing in. The account is still in Settings for anyone who wants it.": "Playroom s’ouvre sans connexion. Le compte reste dans les Réglages pour qui le souhaite.",
+  "Suggested rejects measure a batch a little faster: the models load once, not once a photo.": "Les rejets suggérés mesurent un lot un peu plus vite : les modèles se chargent une fois, pas une fois par photo.",
+  "Zoomed to 1:1, a tile can no longer disagree with its neighbour at the edge after the engine restarts.": "À 1:1, une tuile ne peut plus être en désaccord avec sa voisine au bord après un redémarrage du moteur."
 }

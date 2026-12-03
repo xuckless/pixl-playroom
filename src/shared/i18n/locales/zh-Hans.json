@@ -4021,5 +4021,14 @@
   "Zoomed to 100%, the sharp view keeps up while you drag, so you can watch sharpening and noise reduction happen.": "放大到 100% 时，清晰视图会在拖动时跟上，你可以实时看到锐化和降噪的效果。",
   "Zooms to 100%, one photo pixel per screen pixel, to check focus and noise. Pinch or scroll to zoom; hold {{key}} and drag to pan.": "缩放到 100%，照片的一个像素对应屏幕的一个像素，用于检查对焦和噪点。捏合或滚动以缩放；按住 {{key}} 并拖动以平移。",
   "σ̂ luma {{luma}} · chroma {{chroma}}": "σ̂ 亮度 {{luma}} · 色度 {{chroma}}",
-  "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "各平面白噪声的 σ̂，由降噪器自身估算，以 8 位代码值表示"
+  "σ̂ of white noise on each plane, the denoiser’s own estimator, in 8-bit code values": "各平面白噪声的 σ̂，由降噪器自身估算，以 8 位代码值表示",
+  "HDR that survives the export, and a front door with no lock on it.": "导出后依然在的 HDR，以及一扇不上锁的大门。",
+  "Getting in": "进入",
+  "Under the hood": "幕后改进",
+  "A RAW keeps its light above white on the way out. Choose SDR + gain map (JPEG or AVIF) or Keep HDR (JPEG XL, PNG or AVIF) and the file holds what Full HDR showed you, instead of quietly flattening it.": "RAW 在导出时保留白点以上的光。选择“SDR + 增益图”（JPEG 或 AVIF）或“保留 HDR”（JPEG XL、PNG 或 AVIF），文件就会保存完整 HDR 显示给你的内容，而不是悄悄把它压平。",
+  "The HDR preset works on RAWs now. It used to hand back a plain SDR AVIF and say nothing.": "HDR 预设现在适用于 RAW。以前它会一声不吭地给出普通的 SDR AVIF。",
+  "SDR exports are unchanged: pick an HDR setting when you want the highlights kept.": "SDR 导出保持不变：想保留高光时，请选择 HDR 设置。",
+  "Playroom opens without signing in. The account is still in Settings for anyone who wants it.": "Playroom 无需登录即可打开。账户仍在设置中，供需要的人使用。",
+  "Suggested rejects measure a batch a little faster: the models load once, not once a photo.": "建议剔除在批量测量时更快一些：模型只加载一次，而不是每张照片加载一次。",
+  "Zoomed to 1:1, a tile can no longer disagree with its neighbour at the edge after the engine restarts.": "放大到 1:1 时，引擎重启后图块边缘不会再与相邻图块不一致。"
 }
