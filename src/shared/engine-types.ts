@@ -3147,6 +3147,12 @@ export interface NativeRefs {
   frame?: string
   /** Held measurements kept earlier under this id, passed as `held`. */
   held?: string
+  /**
+   * Models loaded earlier (`SamOp` `load`) under these names, passed as
+   * `sessions`: a model of the request whose ref equals a session's runs on
+   * it instead of loading its file again.
+   */
+  sessions?: string[]
   /** Keep the report's held measurements under this id (else they are closed). */
   keepHeld?: string
   /** Drop the output's bytes in the host: a render made only for its measurements. */
