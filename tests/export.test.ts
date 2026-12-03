@@ -5,6 +5,7 @@ import {
   buildEncode,
   defaultExportSettings,
   masterPolicy,
+  writesHdr,
   normaliseExportSettings,
   metadataPlan,
   outputSharpen,
@@ -258,8 +259,9 @@ test('an export never takes the original by another name', async () => {
 
 // ── The engine's own HDR path (`ColorPolicy::Master`) ──
 
-const hdrPhoto = { isHdr: true, hasGainMap: false, editsBase: false }
-const mapPhoto = { isHdr: false, hasGainMap: true, editsBase: false }
+const hdrPhoto = { isHdr: true, hasGainMap: false, editsBase: false, isRaw: false }
+const mapPhoto = { isHdr: false, hasGainMap: true, editsBase: false, isRaw: false }
+const rawPhoto = { isHdr: false, hasGainMap: false, editsBase: false, isRaw: true }
 const withHdr = (
   format: ExportSettings['format'],
   mode: ExportSettings['hdr']['mode'],
@@ -294,15 +296,32 @@ test('Master stays out where the engine has no way to say it', () => {
   assert.equal(masterPolicy(withHdr('avif', 'keep'), hdrPhoto), null)
   assert.equal(masterPolicy(withHdr('jxl', 'expand'), { ...hdrPhoto, isHdr: false }), null)
   assert.equal(masterPolicy(withHdr('jpeg', 'sdr'), hdrPhoto), null)
-  assert.equal(
-    masterPolicy(withHdr('jpeg', 'gainmap'), { isHdr: false, hasGainMap: false, editsBase: false }),
-    null
-  )
+  assert.equal(masterPolicy(withHdr('jpeg', 'gainmap'), { ...rawPhoto, isRaw: false }), null)
   // A gain-map photo edited on its SDR base: the engine would apply the map under the edit.
   assert.equal(masterPolicy(withHdr('jpeg', 'gainmap'), { ...mapPhoto, editsBase: true }), null)
   // Off by the setting.
   const off = withHdr('jpeg', 'gainmap')
   assert.equal(masterPolicy({ ...off, hdr: { ...off.hdr, pixl: false } }, hdrPhoto), null)
+})
+
+test('a RAW’s light above white is written by Master wherever HDR is asked for', () => {
+  const rows: [string, ExportSettings, boolean | null][] = [
+    ['a gain map in a JPEG', withHdr('jpeg', 'gainmap'), true],
+    ['a gain map in an AVIF', withHdr('avif', 'gainmap'), true],
+    ['HDR kept in JPEG XL (PQ)', withHdr('jxl', 'keep'), true],
+    ['HDR kept in PNG (PQ)', withHdr('png', 'keep'), true],
+    ['HDR kept in AVIF (the master’s gain map)', withHdr('avif', 'keep'), true],
+    ['SDR stays classic, as the SDR window shows it', withHdr('jpeg', 'sdr'), null],
+    ['SDR in Display P3 too', withHdr('jpeg', 'sdr', { colorSpace: 'DisplayP3' }), null],
+    ['expanded stays classic', withHdr('jxl', 'expand'), null],
+    ['a gain map in a format with none', withHdr('png', 'gainmap'), null]
+  ]
+  for (const [name, s, headroom] of rows) {
+    assert.equal(masterPolicy(s, rawPhoto)?.headroom ?? null, headroom, name)
+    assert.equal(writesHdr(s, rawPhoto), headroom === true || s.hdr.mode === 'expand', name)
+  }
+  const off = withHdr('jpeg', 'gainmap')
+  assert.equal(masterPolicy({ ...off, hdr: { ...off.hdr, pixl: false } }, rawPhoto), null)
 })
 
 test('Master’s ceiling is the photo’s peak or a stated number the engine accepts', () => {

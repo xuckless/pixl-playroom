@@ -16,6 +16,7 @@ import {
   masterPolicy,
   supportsGainMap,
   supportsHdr,
+  writesHdr,
   type ExportFormat,
   type ExportSettings
 } from './export'
@@ -116,7 +117,8 @@ export function exportGuards(
     (mode === 'gainmap' && supportsGainMap(s.format)) ||
     any(
       (p) =>
-        masterPolicy(s, { isHdr: p.isHdr, hasGainMap: p.hasGainMap, editsBase: false }) !== null
+        // A linear DNG counts as a RAW here (the list does not know): at worst the profile is asked for.
+        masterPolicy(s, { ...p, editsBase: false }) !== null
     )
   if (needsIcc && s.metaMode === 'all' && !s.metadata.icc)
     add({
@@ -173,14 +175,14 @@ export function exportGuards(
       card: 'hdr',
       message: t('HDR photos are tone mapped to SDR: the highlights above white are compressed.')
     })
-  // HDR kept, of photos none of which is HDR: plain SDR files (Expand makes them HDR).
-  if (mode === 'keep' && sources.length > 0 && unread === 0 && !any((p) => p.isHdr || p.hasGainMap))
+  // HDR kept, of photos none of which holds any: plain SDR files (Expand makes them HDR).
+  if (mode === 'keep' && sources.length > 0 && unread === 0 && !any((p) => writesHdr(s, p)))
     add({
       id: 'no-hdr',
       severity: 'warn',
       card: 'hdr',
       message: t(
-        'None of these photos is HDR: they are written as SDR. Expand SDR to HDR makes them HDR.'
+        'None of these photos is HDR or a RAW: they are written as SDR. Expand SDR to HDR makes them HDR.'
       )
     })
   if (s.colorSpace === 'Srgb' && any(wide))

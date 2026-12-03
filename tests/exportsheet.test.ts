@@ -2,7 +2,12 @@
 // photos' makeup, the size estimate, and the guard for HDR kept of SDR photos.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultExportSettings, estimateBytes, type ExportSettings } from '../src/shared/export'
+import {
+  defaultExportSettings,
+  estimateBytes,
+  writesHdr,
+  type ExportSettings
+} from '../src/shared/export'
 import { blocked, exportGuards, type ExportSource } from '../src/shared/exportGuards'
 import {
   BUILT_IN_PRESETS,
@@ -18,11 +23,15 @@ import {
   formatBytes,
   isLossless,
   selectionGuards,
-  writesHdr,
   type ExportItem
 } from '../src/shared/exportSummary'
 
-const jpg: ExportSource = { ext: 'jpg', isRaw: false, isHdr: false, hasGainMap: false }
+const jpg: ExportSource = {
+  ext: 'jpg',
+  isRaw: false,
+  isHdr: false,
+  hasGainMap: false
+}
 const pq: ExportSource = { ext: 'avif', isRaw: false, isHdr: true, hasGainMap: false }
 
 function set(
@@ -63,6 +72,8 @@ test('the HDR preset says when none of the photos is HDR, and only then', () => 
   assert.ok(ids(exportGuards(hdr, [jpg, jpg])).includes('no-hdr'))
   assert.equal(exportGuards(hdr, [jpg]).find((g) => g.id === 'no-hdr')?.card, 'hdr')
   assert.ok(!ids(exportGuards(hdr, [jpg, pq])).includes('no-hdr'))
+  // A RAW holds light above white: kept HDR writes it.
+  assert.ok(!ids(exportGuards(hdr, [jpg, { ...jpg, ext: 'cr3', isRaw: true }])).includes('no-hdr'))
   // Photos not read yet might be HDR: nothing is said.
   assert.ok(!ids(exportGuards(hdr, [jpg], true, 2)).includes('no-hdr'))
   // Expand makes them HDR.
@@ -120,7 +131,7 @@ test('the makeup: HDR from the library, else as probed; offline and unread count
     { key: 'd', ext: 'cr3', isRaw: true },
     { key: 'e', ext: 'jpg', isRaw: false, hdr: null, offline: true }
   ]
-  const sample = [{ key: 'c', width: 10, height: 10, isHdr: true, hasGainMap: false }]
+  const sample = [{ key: 'c', width: 10, height: 10, isHdr: true, hasGainMap: false, isRaw: false }]
   const m = exportMakeup(items, sample)
   assert.deepEqual([m.photos, m.hdr, m.offline, m.unread], [5, 2, 1, 1])
   // The guards hear of the photos known, and of nothing assumed.
@@ -137,8 +148,8 @@ test('the makeup: HDR from the library, else as probed; offline and unread count
 test('the estimate in all is the sample’s mean for every photo written', () => {
   const s = set({ format: 'tiff', tiffCompression: 'None' })
   const sample = [
-    { key: 'a', width: 100, height: 100, isHdr: false, hasGainMap: false },
-    { key: 'b', width: 300, height: 100, isHdr: false, hasGainMap: false }
+    { key: 'a', width: 100, height: 100, isHdr: false, hasGainMap: false, isRaw: false },
+    { key: 'b', width: 300, height: 100, isHdr: false, hasGainMap: false, isRaw: false }
   ]
   const e = estimateExport(s, sample, 10)!
   assert.equal(e.each, 60000)
@@ -149,12 +160,15 @@ test('the estimate in all is the sample’s mean for every photo written', () =>
 })
 
 test('an HDR photo tone mapped to SDR is estimated as SDR, by the sheet and the disk check alike', () => {
-  const hdr = { key: 'h', width: 4000, height: 3000, isHdr: true, hasGainMap: false }
+  const hdr = { key: 'h', width: 4000, height: 3000, isHdr: true, hasGainMap: false, isRaw: false }
   const sdr = set({ format: 'avif' }, { mode: 'sdr' })
   const keep = set({ format: 'avif' }, { mode: 'keep' })
   assert.equal(writesHdr(sdr, hdr), false)
   assert.equal(writesHdr(keep, hdr), true)
-  assert.equal(writesHdr(set({}, { mode: 'expand' }), { isHdr: false, hasGainMap: false }), true)
+  assert.equal(
+    writesHdr(set({}, { mode: 'expand' }), { isHdr: false, hasGainMap: false, isRaw: false }),
+    true
+  )
   assert.equal(estimateEach(sdr, [hdr]), estimateBytes(sdr, 4000, 3000, false))
   assert.ok(estimateEach(keep, [hdr]) > estimateEach(sdr, [hdr]))
   assert.equal(estimateEach(sdr, []), 0)
@@ -185,7 +199,9 @@ test('a photo not read yet is never taken for SDR by the guards', () => {
     false
   )
   // Read by the sheet's sample as SDR: then it is said.
-  const sample = [{ key: 'a', width: 10, height: 10, isHdr: false, hasGainMap: false }]
+  const sample = [
+    { key: 'a', width: 10, height: 10, isHdr: false, hasGainMap: false, isRaw: false }
+  ]
   assert.equal(
     selectionGuards(s, unread, false, sample).some((g) => g.id === 'no-hdr'),
     true

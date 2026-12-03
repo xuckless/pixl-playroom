@@ -431,14 +431,20 @@ export class EngineClient {
    * Buffer. A signal stops the model mid-run (0.16).
    */
   segment(request: Record<string, unknown>, opts: CallOptions = {}): Promise<SegmentReport> {
-    return this.call('segment', [request], { signal: opts.signal }) as Promise<SegmentReport>
+    return this.call('segment', [request], {
+      signal: opts.signal,
+      native: opts.native
+    }) as Promise<SegmentReport>
   }
   /**
    * Faces and their parts (engine 0.19, `faces`): YuNet's boxes, and with a
    * landmarker each face's outlines as polygons (fractions of the frame).
    */
   faces(request: Record<string, unknown>, opts: CallOptions = {}): Promise<FaceReport> {
-    return this.call('faces', [request], { signal: opts.signal }) as Promise<FaceReport>
+    return this.call('faces', [request], {
+      signal: opts.signal,
+      native: opts.native
+    }) as Promise<FaceReport>
   }
   /** Time models on providers (`benchmark`). */
   benchmark(

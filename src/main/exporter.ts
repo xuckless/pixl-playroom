@@ -367,7 +367,8 @@ export class Exporter {
     const pixl = masterPolicy(s, {
       isHdr: file.is_hdr,
       hasGainMap: !!file.gain_map,
-      editsBase: !!file.gain_map && !editsHdr(recipe, file)
+      editsBase: !!file.gain_map && !editsHdr(recipe, file),
+      isRaw: row.is_raw === 1 && !isLinearRaw(file)
     })
     // A gain-map photo edited as HDR is exported from its applied rendition,
     // a PQ master: from here on it is an HDR source like any other.
@@ -759,6 +760,7 @@ export class Exporter {
           height: turned ? info.width : info.height,
           isHdr: info.is_hdr,
           hasGainMap: !!info.gain_map,
+          isRaw: p.row!.is_raw === 1 && !isLinearRaw(info),
           tooLarge:
             info.width * info.height > READ_LIMITS.max_pixels ||
             Math.max(info.width, info.height) > READ_LIMITS.max_side
@@ -779,12 +781,13 @@ export class Exporter {
     return {
       photos: photos.length,
       offline: photos.filter((p) => p.offline).length,
-      sample: sample.map(({ key, width, height, isHdr, hasGainMap }) => ({
+      sample: sample.map(({ key, width, height, isHdr, hasGainMap, isRaw }) => ({
         key,
         width,
         height,
         isHdr,
-        hasGainMap
+        hasGainMap,
+        isRaw
       }))
     }
   }

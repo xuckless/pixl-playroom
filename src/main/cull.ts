@@ -38,7 +38,7 @@ import {
   type CullReason,
   type CullThresholds
 } from '../shared/cullsuggest'
-import type { MeasureRegion } from '../shared/engine-types'
+import type { MeasureRegion, ModelRef } from '../shared/engine-types'
 import { NOTHING_SALIENT } from '../shared/ai'
 import { IPC } from '../shared/ipc'
 import { keyOf, parseKey } from './keys'
@@ -55,6 +55,9 @@ import { grey8 } from './pngio'
 import { BACKGROUND_THREADS } from './source'
 
 const SUBJECT_MODEL = 'u2netp'
+/** The models a batch keeps loaded in the AI engine's host, and the host's name for each. */
+const CULL_MODELS = [SUBJECT_MODEL, FACE_DETECTOR, FACE_LANDMARKER]
+const sessionOf = (id: string): string => `cull-${id}`
 /** A subject under this share of the frame is too small to measure focus in. */
 const MIN_SUBJECT_SHARE = 0.01
 /** The subject tool's own edge (segment.ts): the region is the mask the user would get. */
@@ -121,6 +124,7 @@ export class CullMeasurer {
       if (ids.length && n < ids.length) this.progress(ids.length, ids.length)
     } finally {
       this.running = false
+      this.release()
       if (done > 0) {
         log.info(`cull signals: ${done} photo(s) measured`)
         this.changed()
@@ -223,6 +227,7 @@ export class CullMeasurer {
     }
     if (this.measuring === abort) {
       this.measuring = null
+      this.release()
       if (done < todo.length) this.progress(todo.length, todo.length)
     }
     if (done > 0) this.changed()
@@ -306,25 +311,48 @@ export class CullMeasurer {
     }
   }
 
+  /**
+   * A model's ref, with the model loaded in the AI engine's host under
+   * `sessionOf(id)`: a batch loads each once, not once a photo. Asked before
+   * every call, because the host answers at once when it has the model and a
+   * host that restarted loads it again.
+   */
+  private async loaded(id: string): Promise<Record<string, unknown>> {
+    const ref = await this.models.ref(id, 'Cpu')
+    await this.aiEngine.sam({ op: 'load', session: sessionOf(id), ref: ref['model'] as ModelRef })
+    return ref
+  }
+
+  /** The batch's models let go, once nothing is measuring. */
+  private release(): void {
+    if (this.busy) return
+    void this.aiEngine
+      .sam({ op: 'release', sessions: CULL_MODELS.map(sessionOf) })
+      .catch(() => undefined)
+  }
+
   /** U²-Netp's subject plane written to `out`, and its share of the frame; null without the model or a subject. */
   private async subject(picture: string, out: string): Promise<{ share: number } | null> {
     try {
       await started(this.aiEngine)
-      const model = await this.models.ref(SUBJECT_MODEL, 'Cpu')
-      const r = await this.aiEngine.segment({
-        source: { Path: picture },
-        input: 'Jpeg',
-        raw: null,
-        gain_map: null,
-        orientation: 'Normal',
-        lens: null,
-        segmenter: { Classes: model },
-        upsample: SUBJECT_UPSAMPLE,
-        png: { compression: 'Fast', filter: 'Sub' },
-        threads: BACKGROUND_THREADS,
-        limits: READ_LIMITS,
-        plane_longest: null
-      })
+      const model = await this.loaded(SUBJECT_MODEL)
+      const r = await this.aiEngine.segment(
+        {
+          source: { Path: picture },
+          input: 'Jpeg',
+          raw: null,
+          gain_map: null,
+          orientation: 'Normal',
+          lens: null,
+          segmenter: { Classes: model },
+          upsample: SUBJECT_UPSAMPLE,
+          png: { compression: 'Fast', filter: 'Sub' },
+          threads: BACKGROUND_THREADS,
+          limits: READ_LIMITS,
+          plane_longest: null
+        },
+        { native: { sessions: [sessionOf(SUBJECT_MODEL)] } }
+      )
       const p = r.planes[0]
       if (!p || p.raw_max < NOTHING_SALIENT) return null
       const png = Buffer.from(p.png)
@@ -343,19 +371,22 @@ export class CullMeasurer {
   private async faces(picture: string): Promise<FaceSignal[] | null> {
     try {
       await started(this.aiEngine)
-      const r = await this.aiEngine.faces({
-        source: { Path: picture },
-        input: 'Jpeg',
-        raw: null,
-        gain_map: null,
-        orientation: 'Normal',
-        lens: null,
-        region: null,
-        detector: await this.models.ref(FACE_DETECTOR, 'Cpu'),
-        landmarks: await this.models.ref(FACE_LANDMARKER, 'Cpu'),
-        threads: BACKGROUND_THREADS,
-        limits: READ_LIMITS
-      })
+      const r = await this.aiEngine.faces(
+        {
+          source: { Path: picture },
+          input: 'Jpeg',
+          raw: null,
+          gain_map: null,
+          orientation: 'Normal',
+          lens: null,
+          region: null,
+          detector: await this.loaded(FACE_DETECTOR),
+          landmarks: await this.loaded(FACE_LANDMARKER),
+          threads: BACKGROUND_THREADS,
+          limits: READ_LIMITS
+        },
+        { native: { sessions: [sessionOf(FACE_DETECTOR), sessionOf(FACE_LANDMARKER)] } }
+      )
       const W = r.frame_width || 1
       const H = r.frame_height || 1
       return r.faces.map((f) => ({
