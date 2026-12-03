@@ -1,51 +1,23 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { allowedWhileGated, gateFor, type GateInput } from '../src/shared/gate'
-import { licenceEnforced, licenceState, type LicenceState } from '../src/shared/licence'
+import { licenceEnforced, licenceState } from '../src/shared/licence'
 
-const base: GateInput = {
-  betaBuild: true,
-  skip: false,
-  ready: true,
-  signedIn: true,
-  state: { kind: 'beta', offlineDaysLeft: 30 },
-  betaOpen: undefined
-}
-const gate = (over: Partial<GateInput>): string => gateFor({ ...base, ...over }).kind
+const base: GateInput = { betaBuild: true, skip: false, betaOpen: undefined }
 
-test('a beta build opens only with beta access (or a licence)', () => {
-  assert.equal(gate({}), 'open')
-  assert.equal(gate({ state: { kind: 'licensed', offlineDaysLeft: 3 } }), 'open')
-  assert.equal(gate({ signedIn: false }), 'sign-in')
-  assert.equal(gate({ ready: false }), 'pending')
-  assert.equal(gate({ state: { kind: 'checking' } }), 'checking')
-  assert.deepEqual(gateFor({ ...base, state: { kind: 'revalidate' } }), {
-    kind: 'checking',
-    offline: true
-  })
-  for (const kind of ['no-beta', 'no-trial', 'trial-ended', 'signed-out'] as const)
-    assert.equal(gate({ state: { kind } as LicenceState }), 'join', kind)
-  assert.equal(gate({ state: { kind: 'trial', daysLeft: 3 } }), 'join')
-  assert.equal(gate({ state: { kind: 'beta-ended' } }), 'beta-ended')
-  const devices = [{ id: 'd1', name: 'Old Mac (macOS)' }]
-  assert.deepEqual(gateFor({ ...base, state: { kind: 'device-limit', devices } }), {
-    kind: 'device-limit',
-    devices
-  })
+test('only the policy ending the beta shuts a beta build; no account is asked for', () => {
+  const rows: [string, Partial<GateInput>, string][] = [
+    ['a beta build, policy silent', {}, 'open'],
+    ['a beta build, beta open', { betaOpen: true }, 'open'],
+    ['a beta build, beta ended', { betaOpen: false }, 'beta-ended'],
+    ['a released build, beta ended', { betaBuild: false, betaOpen: false }, 'open'],
+    ['development or automation, beta ended', { skip: true, betaOpen: false }, 'open']
+  ]
+  for (const [name, over, kind] of rows)
+    assert.equal(gateFor({ ...base, ...over }).kind, kind, name)
 })
 
-test('the policy ends the beta for everyone, signed in or not', () => {
-  assert.equal(gate({ betaOpen: false }), 'beta-ended')
-  assert.equal(gate({ betaOpen: false, signedIn: false }), 'beta-ended')
-  assert.equal(gate({ betaOpen: true }), 'open')
-})
-
-test('a released build, development and automation have no beta gate', () => {
-  assert.equal(gate({ betaBuild: false, signedIn: false }), 'open')
-  assert.equal(gate({ skip: true, signedIn: false }), 'open')
-})
-
-test('a gated window may sign in, check access, update and change settings, nothing else', () => {
+test('a gated window may update, change settings and reach the account, nothing else', () => {
   for (const ch of [
     'account:sign-in',
     'licence:refresh',

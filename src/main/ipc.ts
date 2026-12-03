@@ -210,12 +210,12 @@ async function answer<A extends unknown[], R>(
     log.warn(`ipc: refused ${channel} from ${e.senderFrame?.url ?? 'a closed frame'}`)
     return { ok: false, error: { message: t('Not allowed.'), code: 'Forbidden' } }
   }
-  // The beta gate holds everything but signing in, access, updates and settings.
+  // Once the beta has ended, the gate holds everything but updates, settings and the account.
   if (gateRefuses(channel)) {
     return {
       ok: false,
       error: {
-        message: t('Pixl Playroom is locked until beta access is confirmed.'),
+        message: t('The beta has ended: update Pixl Playroom to keep going.'),
         code: 'Gated'
       }
     }
