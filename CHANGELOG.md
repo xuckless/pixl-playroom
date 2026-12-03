@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.6.2-beta](https://github.com/xuckless/pixl-playroom/compare/v0.6.1-beta...v0.6.2-beta) (2026-12-03)
+
+
+### docs
+
+* **release:** what's new for 0.6.2-beta ([88d5b6f](https://github.com/xuckless/pixl-playroom/commit/88d5b6f1d0c7e3fe44a8b866528b8269f1e7f3b9))
+
+
+### Features
+
+* **beta:** a beta build opens without signing in; only the policy ending the beta shuts it ([8919955](https://github.com/xuckless/pixl-playroom/commit/8919955682006a1bcde12905f2eb6a64a2bba584))
+
+
+### Bug Fixes
+
+* **export:** a RAW's light above white is exported, as a gain map or PQ, where HDR is asked for ([14cf481](https://github.com/xuckless/pixl-playroom/commit/14cf481eaacc8faa70d25b47d3cb5b0716215452))
+* RAW HDR exports, no sign-in for the beta, engine fixes ([32b1292](https://github.com/xuckless/pixl-playroom/commit/32b12922cde9403e6109061e7586eb3f923b3b2d))
+* **render:** a 1:1 tile with no reach answer takes the whole frame as its margin; auto tone writes no file ([7098893](https://github.com/xuckless/pixl-playroom/commit/709889306e09069a87b4544e03c875e22dd12224))
+
+
+### Performance
+
+* **cull:** a batch loads its models once, not once a photo ([404d560](https://github.com/xuckless/pixl-playroom/commit/404d560af79751286a18b16e00c947e72fd0d159))
+
 ## [0.6.1-beta](https://github.com/xuckless/pixl-playroom/compare/v0.6.0-beta...v0.6.1-beta) (2026-10-15)
 
 
