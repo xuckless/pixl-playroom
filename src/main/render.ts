@@ -3614,8 +3614,7 @@ class Session {
    * A 1:1 tile's margin (host rule HR-0.20-1, Phase A §3.1): at least what
    * the engine says the grade reads around a pixel, asked again whenever the
    * grade changes. A smoothed op at radius 0.02 on a 4000 px short side
-   * needs about 220 px, so 96 px tiles disagreed at their edges. An engine
-   * without `regionReach` keeps the fixed margin. A drag's held measurement
+   * needs about 220 px, so 96 px tiles disagreed at their edges. A drag's held measurement
    * is never passed here (Phase A §4.4): a tile is of the full-resolution
    * frame, which no drag's is. The 1:1 view's own held planes are (`held`,
    * E62: a refine held reads only its shift). `whole`: nothing short of the
@@ -3663,8 +3662,16 @@ class Session {
               log.info('1:1 tile renders the whole frame', { reads: r.measured })
             return { pixels: Math.min(Math.ceil(r.pixels), whole), whole: r.pixels >= whole }
           },
-          () => ({ pixels: 0, whole: false })
+          (err: unknown) => {
+            // The engine's rule is `region.margin >= reach.pixels`: with no
+            // answer (a held measurement gone stale, a host restarting) only
+            // the whole frame is known to cover it, as a drag's does
+            // (`dragReach`). Not kept: the next tile asks again.
+            log.warn('1:1 tile: no reach, the margin is the whole frame', err)
+            return null
+          }
         )
+      if (!r) return { pixels: whole, whole: false }
       this.reach = { key, ...r }
     }
     return { pixels: Math.max(REGION_MARGIN, this.reach.pixels), whole: this.reach.whole }
@@ -3782,20 +3789,24 @@ class Session {
     flat.layers = []
     const src = this.viewPx().draft
     const compiled = await this.compileFor(flat, src, true)
-    const out = join(this.dir, 'auto-tone.png')
+    // Rendered only to be measured: no file is written, and the pixels stay in the host.
     const report = await this.owner.engine
-      .convert({
-        ...blankRequest(src.path, out, src.input),
-        pixel: { depth: 'Eight', channels: 3 },
-        encode: { Png: { compression: 'Fast', filter: 'Sub' } },
-        metadata: { exif: false, icc: true, xmp: false, iptc: false },
-        color: displayPolicy(this.info, 'DisplayP3'),
-        grade: compiled.grade,
-        framing: compiled.framing,
-        lens: compiled.lens,
-        retouch: compiled.retouch,
-        measure: measureOf(1)
-      })
+      .convert(
+        {
+          ...blankRequest(src.path, '', src.input),
+          sink: 'Bytes',
+          pixel: { depth: 'Eight', channels: 3 },
+          encode: { Pixels: { sample: 'U8' } },
+          metadata: { exif: false, icc: true, xmp: false, iptc: false },
+          color: displayPolicy(this.info, 'DisplayP3'),
+          grade: compiled.grade,
+          framing: compiled.framing,
+          lens: compiled.lens,
+          retouch: compiled.retouch,
+          measure: measureOf(1)
+        },
+        { native: { discardOutput: true } }
+      )
       .catch(named(compiled))
     return autoTone(statsOf(report))
   }
